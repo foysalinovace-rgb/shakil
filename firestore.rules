@@ -1,0 +1,262 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string;
+    }
+
+    // Verified Gmail admin access (plus bootstrapped app owner email)
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email.lower().matches('^[a-z0-9._%+\\-]+@(gmail|googlemail)\\.com$') ||
+        request.auth.token.email.lower() == 'foysal.inovace@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'pageTitle',
+          'showEnvelope',
+          'groomFirstName',
+          'brideFirstName',
+          'groomFullName',
+          'brideFullName',
+          'weddingDateISO',
+          'timezoneOffset',
+          'photos',
+          'enableMusic',
+          'musicTracks',
+          'updatedBy',
+          'updatedByEmail',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'pageTitle',
+          'showEnvelope',
+          'groomFirstName',
+          'brideFirstName',
+          'groomFullName',
+          'brideFullName',
+          'welcomeEyebrow',
+          'receptionWelcomeEyebrow',
+          'envelopeDateText',
+          'receptionEnvelopeDateText',
+          'envelopeInviteText',
+          'receptionEnvelopeInviteText',
+          'envelopeOpenLabel',
+          'ceremonyHeading',
+          'receptionCardHeading',
+          'groomParentsLabel',
+          'groomFather',
+          'groomMother',
+          'groomParentsAddress',
+          'brideParentsLabel',
+          'brideFather',
+          'brideMother',
+          'brideParentsAddress',
+          'announcementText',
+          'receptionAnnouncementText',
+          'ceremonyTitle',
+          'receptionEventTitle',
+          'ceremonyAtPrefix',
+          'ceremonyTime',
+          'weddingDateISO',
+          'receptionDateISO',
+          'timezoneOffset',
+          'galleryHeading',
+          'photos',
+          'receptionHeading',
+          'receptionSubtitle',
+          'receptionTime',
+          'welcomeLabel',
+          'welcomeTime',
+          'receptionSlotLabel',
+          'receptionSlotTime',
+          'countdownHeading',
+          'addToCalendarLabel',
+          'rsvpButtonLabel',
+          'rsvpModalTitle',
+          'rsvpModalSubtitle',
+          'venueHeading',
+          'venueNameAndAddress',
+          'directionsLabel',
+          'directionsUrl',
+          'mapLat',
+          'mapLng',
+          'enableMusic',
+          'musicTracks',
+          'footerMessage',
+          'footerCreditText',
+          'footerCreditUrl',
+          'updatedBy',
+          'updatedByEmail',
+          'updatedAt'
+        ])
+        && data.pageTitle is string && data.pageTitle.size() <= 150
+        && data.showEnvelope is bool
+        && data.groomFirstName is string && data.groomFirstName.size() >= 1 && data.groomFirstName.size() <= 80
+        && data.brideFirstName is string && data.brideFirstName.size() >= 1 && data.brideFirstName.size() <= 80
+        && data.groomFullName is string && data.groomFullName.size() >= 1 && data.groomFullName.size() <= 120
+        && data.brideFullName is string && data.brideFullName.size() >= 1 && data.brideFullName.size() <= 120
+        && isOptString(data, 'welcomeEyebrow', 150)
+        && isOptString(data, 'receptionWelcomeEyebrow', 150)
+        && isOptString(data, 'envelopeDateText', 100)
+        && isOptString(data, 'receptionEnvelopeDateText', 100)
+        && isOptString(data, 'envelopeInviteText', 200)
+        && isOptString(data, 'receptionEnvelopeInviteText', 200)
+        && isOptString(data, 'envelopeOpenLabel', 60)
+        && isOptString(data, 'ceremonyHeading', 120)
+        && isOptString(data, 'receptionCardHeading', 120)
+        && isOptString(data, 'groomParentsLabel', 80)
+        && isOptString(data, 'groomFather', 120)
+        && isOptString(data, 'groomMother', 120)
+        && isOptString(data, 'groomParentsAddress', 300)
+        && isOptString(data, 'brideParentsLabel', 80)
+        && isOptString(data, 'brideFather', 120)
+        && isOptString(data, 'brideMother', 120)
+        && isOptString(data, 'brideParentsAddress', 300)
+        && isOptString(data, 'announcementText', 400)
+        && isOptString(data, 'receptionAnnouncementText', 400)
+        && isOptString(data, 'ceremonyTitle', 250)
+        && isOptString(data, 'receptionEventTitle', 250)
+        && isOptString(data, 'ceremonyAtPrefix', 40)
+        && isOptString(data, 'ceremonyTime', 30)
+        && data.weddingDateISO is string && data.weddingDateISO.size() <= 20 && data.weddingDateISO.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && (!('receptionDateISO' in data) || (data.receptionDateISO is string && data.receptionDateISO.size() <= 20 && (data.receptionDateISO == '' || data.receptionDateISO.matches('^\\d{4}-\\d{2}-\\d{2}$'))))
+        && data.timezoneOffset is string && data.timezoneOffset.size() <= 10 && data.timezoneOffset.matches('^[+-]\\d{2}:\\d{2}$')
+        && isOptString(data, 'galleryHeading', 120)
+        && data.photos is list && data.photos.size() <= 40 && (data.photos.size() == 0 || (data.photos[0] is string && data.photos[0].size() <= 600))
+        && isOptString(data, 'receptionHeading', 120)
+        && isOptString(data, 'receptionSubtitle', 250)
+        && isOptString(data, 'receptionTime', 30)
+        && isOptString(data, 'welcomeLabel', 80)
+        && isOptString(data, 'welcomeTime', 30)
+        && isOptString(data, 'receptionSlotLabel', 80)
+        && isOptString(data, 'receptionSlotTime', 30)
+        && isOptString(data, 'countdownHeading', 120)
+        && isOptString(data, 'addToCalendarLabel', 80)
+        && isOptString(data, 'rsvpButtonLabel', 80)
+        && isOptString(data, 'rsvpModalTitle', 150)
+        && isOptString(data, 'rsvpModalSubtitle', 400)
+        && isOptString(data, 'venueHeading', 120)
+        && isOptString(data, 'venueNameAndAddress', 400)
+        && isOptString(data, 'directionsLabel', 80)
+        && isOptString(data, 'directionsUrl', 600)
+        && isOptString(data, 'mapLat', 30)
+        && isOptString(data, 'mapLng', 30)
+        && data.enableMusic is bool
+        && data.musicTracks is list && data.musicTracks.size() <= 20 && (data.musicTracks.size() == 0 || (data.musicTracks[0] is map && data.musicTracks[0].keys().hasOnly(['title', 'url'])))
+        && isOptString(data, 'footerMessage', 400)
+        && isOptString(data, 'footerCreditText', 120)
+        && isOptString(data, 'footerCreditUrl', 400)
+        && data.updatedBy is string && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid
+        && data.updatedByEmail is string && data.updatedByEmail.size() <= 200 && data.updatedByEmail == request.auth.token.email
+        && data.updatedAt == request.time;
+    }
+
+    function isValidMediaAsset(data) {
+      return data.keys().hasAll(['kind', 'filename', 'mimeType', 'dataUrl', 'uploadedBy', 'createdAt'])
+        && data.keys().hasOnly(['kind', 'filename', 'mimeType', 'dataUrl', 'uploadedBy', 'createdAt'])
+        && data.kind is string && (data.kind == 'image' || data.kind == 'audio')
+        && data.filename is string && data.filename.size() >= 1 && data.filename.size() <= 120
+        && data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 60
+        && data.mimeType in ['image/webp', 'image/jpeg', 'image/png', 'image/gif', 'audio/mpeg', 'audio/wav', 'audio/ogg']
+        && data.dataUrl is string && data.dataUrl.size() >= 30 && data.dataUrl.size() <= 650000
+        && (
+          (data.kind == 'image' && data.dataUrl[0:11] == 'data:image/') ||
+          (data.kind == 'audio' && data.dataUrl[0:11] == 'data:audio/')
+        )
+        && data.uploadedBy is string && data.uploadedBy.size() <= 128 && data.uploadedBy == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    function isValidRsvp(data) {
+      return data.keys().hasAll(['name', 'inviteType', 'attending', 'guests', 'message', 'createdAt'])
+        && data.keys().hasOnly(['name', 'inviteType', 'attending', 'guests', 'message', 'createdAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 200
+        && data.inviteType is string && data.inviteType in ['full', 'reception']
+        && data.attending is bool
+        && data.guests is int
+        && ((data.attending == true && data.guests >= 1 && data.guests <= 20) || (data.attending == false && data.guests == 0))
+        && data.message is string && data.message.size() <= 1000
+        && data.createdAt == request.time;
+    }
+
+    function isValidAdminProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'lastLoginAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'lastLoginAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid == request.auth.uid
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 200 && data.email == request.auth.token.email
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.lastLoginAt == request.time;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Wedding site configuration (single document 'main' publicly readable, admin-only writes)
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'main';
+      allow list: if false;
+      allow create: if isSignedIn() && isValidId(configId) && configId == 'main' && isValidSiteConfig(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(configId) && configId == 'main' && isValidSiteConfig(incoming()) && isAdmin();
+      allow delete: if false;
+    }
+
+    // 2. Uploaded gallery images / audio assets stored in Firestore
+    match /media/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(mediaId) && isValidMediaAsset(incoming()) && isAdmin();
+      allow update: if false;
+      allow delete: if isValidId(mediaId) && isAdmin();
+    }
+
+    // 3. Guest RSVP submissions (public create with strict validation; admin-only read/list/delete)
+    match /rsvps/{rsvpId} {
+      allow get: if isValidId(rsvpId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(rsvpId) && isValidRsvp(incoming());
+      allow update: if false;
+      allow delete: if isValidId(rsvpId) && isAdmin();
+    }
+
+    // 4. Admin login profiles (isolated per signed-in Gmail admin)
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && isAdmin();
+      allow list: if false;
+      allow create: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && isValidAdminProfile(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && isValidAdminProfile(incoming()) && incoming().uid == existing().uid && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'lastLoginAt']) && isAdmin();
+      allow delete: if false;
+    }
+  }
+}

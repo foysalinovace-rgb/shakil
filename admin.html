@@ -59,6 +59,10 @@
     .btn-green:active {
       transform: scale(0.98);
     }
+    .btn-green:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
     .btn-outline {
       border: 1.5px solid #2e4733;
       color: #2e4733;
@@ -71,373 +75,564 @@
     .btn-outline:hover {
       background-color: rgba(46, 71, 51, 0.06);
     }
+    .btn-google {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.8rem 1.25rem;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      color: #1f2937;
+      border: 1.5px solid #d1d5db;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+      cursor: pointer;
+    }
+    .btn-google:hover {
+      border-color: #2e4733;
+      box-shadow: 0 4px 14px rgba(46, 71, 51, 0.14);
+    }
+    .btn-google:active {
+      transform: scale(0.985);
+    }
+    .btn-google:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .auth-spinner {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 3px solid rgba(46, 71, 51, 0.18);
+      border-top-color: #2e4733;
+      animation: spin 0.75s linear infinite;
+    }
   </style>
 </head>
-<body class="min-h-screen pb-16">
-  <!-- Sticky Top Bar -->
-  <header class="sticky top-0 z-40 border-b bg-white/95 backdrop-blur-md" style="border-color: rgba(212, 172, 112, 0.45);">
-    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-      <div>
-        <h1 class="text-lg font-bold sm:text-xl" style="color: #2e4733;">Wedding Invitation — Admin Panel</h1>
-        <p class="text-xs" style="color: #a9874e;">Edit all details below and click Save to update the front page</p>
+<body class="min-h-screen">
+  <!-- Admin Gmail Login Gate -->
+  <div id="admin-auth-gate" class="flex min-h-screen items-center justify-center px-4 py-12" style="background: radial-gradient(circle at top, rgba(212, 172, 112, 0.16), transparent 60%), #f5f4f2;">
+    <div class="admin-card w-full max-w-md p-7 sm:p-9 text-center">
+      <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full" style="background-color: #2e4733; color: #ffffff; box-shadow: 0 6px 18px rgba(46, 71, 51, 0.25);">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
       </div>
-      <div class="flex items-center gap-2.5">
-        <a href="/" target="_blank" rel="noopener" class="btn-outline px-4 py-2 text-xs sm:text-sm no-underline">View Front Site ↗</a>
-        <button type="button" id="save-top-btn" class="btn-green px-5 py-2 text-xs sm:text-sm">Save Changes</button>
+
+      <div id="auth-loading-state" class="py-4 flex flex-col items-center gap-3">
+        <div class="auth-spinner"></div>
+        <p class="text-sm text-gray-500">Checking admin session...</p>
+      </div>
+
+      <div id="auth-login-state" class="hidden">
+        <h1 class="text-2xl font-bold" style="color: #2e4733;">Admin Panel Login</h1>
+        <p class="mt-2 text-sm leading-relaxed text-gray-600">
+          Sign in with any <strong style="color: #2e4733;">Gmail</strong> account to edit wedding invitation details, upload photos to Firebase, and manage guest RSVPs.
+        </p>
+
+        <div id="auth-error-msg" class="hidden mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-left text-xs font-medium text-red-700"></div>
+
+        <button type="button" id="gmail-signin-btn" class="btn-google mt-6">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 5.04c1.64 0 3.12.56 4.28 1.67l3.21-3.21C17.54 1.69 15.01.75 12 .75 7.45.75 3.52 3.36 1.62 7.16l3.75 2.91C6.26 7.17 8.9 5.04 12 5.04z"/>
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.7 2.87c2.16-1.99 3.72-4.92 3.72-8.69z"/>
+            <path fill="#FBBC05" d="M5.37 14.93A6.92 6.92 0 015 12.75c0-.76.13-1.5.37-2.18L1.62 7.66A11.24 11.24 0 00.75 12.75c0 1.82.44 3.54 1.22 5.06l3.4-2.88z"/>
+            <path fill="#34A853" d="M12 24c3.04 0 5.59-1.01 7.45-2.73l-3.7-2.87c-1.01.68-2.3 1.09-3.75 1.09-3.1 0-5.74-2.13-6.63-5.02l-3.4 2.88C3.86 21.14 7.65 24 12 24z"/>
+          </svg>
+          <span id="gmail-signin-label">Continue with Gmail</span>
+        </button>
+
+        <div class="mt-6 border-t border-gray-100 pt-4">
+          <a href="/" class="text-xs font-semibold no-underline hover:underline" style="color: #a9874e;">← Back to Wedding Invitation</a>
+        </div>
       </div>
     </div>
-    <!-- Quick Section Nav -->
-    <nav class="mx-auto flex max-w-5xl gap-2 overflow-x-auto px-4 pb-3 sm:px-6 text-xs">
-      <a href="#sec-couple" class="shrink-0 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 font-medium text-gray-700 hover:border-[#2e4733] no-underline">Couple &amp; Cover</a>
-      <a href="#sec-ceremony" class="shrink-0 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 font-medium text-gray-700 hover:border-[#2e4733] no-underline">Ceremony &amp; Parents</a>
-      <a href="#sec-reception" class="shrink-0 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 font-medium text-gray-700 hover:border-[#2e4733] no-underline">Date &amp; Reception</a>
-      <a href="#sec-gallery" class="shrink-0 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 font-medium text-gray-700 hover:border-[#2e4733] no-underline">Photo Gallery</a>
-      <a href="#sec-venue" class="shrink-0 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 font-medium text-gray-700 hover:border-[#2e4733] no-underline">Venue &amp; Map</a>
-      <a href="#sec-rsvp" class="shrink-0 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 font-medium text-gray-700 hover:border-[#2e4733] no-underline">RSVP &amp; Guests</a>
-      <a href="#sec-music" class="shrink-0 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 font-medium text-gray-700 hover:border-[#2e4733] no-underline">Music &amp; Footer</a>
-    </nav>
-  </header>
+  </div>
 
-  <main class="mx-auto mt-6 max-w-5xl px-4 sm:px-6">
-    <form id="admin-form" class="space-y-6">
-      <!-- 1. Couple & Cover -->
-      <section id="sec-couple" class="admin-card p-5 sm:p-6">
-        <div class="mb-4 flex items-center justify-between border-b border-gray-100 pb-3">
-          <h2 class="text-base font-bold uppercase tracking-wide" style="color: #2e4733;">1. Couple &amp; Envelope Cover</h2>
-          <label class="inline-flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer">
-            <input type="checkbox" name="showEnvelope" class="h-4 w-4 rounded accent-[#2e4733]" />
-            Show Envelope Splash
-          </label>
+  <!-- Authenticated Admin Panel -->
+  <div id="admin-app-shell" class="hidden pb-16">
+    <!-- Sticky Top Bar -->
+    <header class="sticky top-0 z-40 border-b bg-white/95 backdrop-blur-md" style="border-color: rgba(212, 172, 112, 0.45);">
+      <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+        <div>
+          <h1 class="text-lg font-bold sm:text-xl" style="color: #2e4733;">Wedding Invitation — Admin Panel</h1>
+          <p class="text-xs" style="color: #a9874e;">All data &amp; photos are saved directly to Firebase</p>
         </div>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label class="admin-label">Groom First Name (Cover &amp; Hero)</label>
-            <input type="text" name="groomFirstName" class="admin-input" required />
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs text-gray-700">
+            <img id="admin-user-avatar" src="" alt="" class="hidden h-5 w-5 rounded-full object-cover" referrerpolicy="no-referrer" />
+            <span id="admin-user-email" class="max-w-[160px] truncate font-medium"></span>
           </div>
-          <div>
-            <label class="admin-label">Bride First Name (Cover &amp; Hero)</label>
-            <input type="text" name="brideFirstName" class="admin-input" required />
-          </div>
-          <div>
-            <label class="admin-label">Groom Full Name (Ceremony Info)</label>
-            <input type="text" name="groomFullName" class="admin-input" required />
-          </div>
-          <div>
-            <label class="admin-label">Bride Full Name (Ceremony Info)</label>
-            <input type="text" name="brideFullName" class="admin-input" required />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="admin-label">Browser Page Title</label>
-            <input type="text" name="pageTitle" class="admin-input" />
-          </div>
-          <div>
-            <label class="admin-label">Hero Eyebrow Text</label>
-            <input type="text" name="welcomeEyebrow" class="admin-input" />
-          </div>
-          <div>
-            <label class="admin-label">Envelope Date Display</label>
-            <input type="text" name="envelopeDateText" class="admin-input" />
-          </div>
-          <div>
-            <label class="admin-label">Envelope Subtitle</label>
-            <input type="text" name="envelopeInviteText" class="admin-input" />
-          </div>
-          <div>
-            <label class="admin-label">Envelope Open Button Label</label>
-            <input type="text" name="envelopeOpenLabel" class="admin-input" />
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. Ceremony & Parents -->
-      <section id="sec-ceremony" class="admin-card p-5 sm:p-6">
-        <div class="mb-4 border-b border-gray-100 pb-3">
-          <h2 class="text-base font-bold uppercase tracking-wide" style="color: #2e4733;">2. Ceremony &amp; Parents Info</h2>
-        </div>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div class="sm:col-span-2">
-            <label class="admin-label">Ceremony Section Heading</label>
-            <input type="text" name="ceremonyHeading" class="admin-input" />
-          </div>
-
-          <div class="rounded-xl border border-gray-200 bg-gray-50/50 p-4 space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: #a9874e;">Groom's Family (Left Column)</h3>
-            <div>
-              <label class="admin-label">Title / Prefix</label>
-              <input type="text" name="groomParentsLabel" class="admin-input" />
-            </div>
-            <div>
-              <label class="admin-label">Father's Name</label>
-              <input type="text" name="groomFather" class="admin-input" />
-            </div>
-            <div>
-              <label class="admin-label">Mother's Name</label>
-              <input type="text" name="groomMother" class="admin-input" />
-            </div>
-            <div>
-              <label class="admin-label">Family Address</label>
-              <textarea name="groomParentsAddress" rows="2" class="admin-textarea"></textarea>
-            </div>
-          </div>
-
-          <div class="rounded-xl border border-gray-200 bg-gray-50/50 p-4 space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: #a9874e;">Bride's Family (Right Column)</h3>
-            <div>
-              <label class="admin-label">Title / Prefix</label>
-              <input type="text" name="brideParentsLabel" class="admin-input" />
-            </div>
-            <div>
-              <label class="admin-label">Father's Name</label>
-              <input type="text" name="brideFather" class="admin-input" />
-            </div>
-            <div>
-              <label class="admin-label">Mother's Name</label>
-              <input type="text" name="brideMother" class="admin-input" />
-            </div>
-            <div>
-              <label class="admin-label">Family Address</label>
-              <textarea name="brideParentsAddress" rows="2" class="admin-textarea"></textarea>
-            </div>
-          </div>
-
-          <div>
-            <label class="admin-label">Announcement Text</label>
-            <textarea name="announcementText" rows="2" class="admin-textarea"></textarea>
-          </div>
-          <div>
-            <label class="admin-label">Ceremony Title &amp; Location</label>
-            <textarea name="ceremonyTitle" rows="2" class="admin-textarea"></textarea>
-          </div>
-          <div>
-            <label class="admin-label">Ceremony Time Prefix (e.g. AT)</label>
-            <input type="text" name="ceremonyAtPrefix" class="admin-input" />
-          </div>
-          <div>
-            <label class="admin-label">Ceremony Time (e.g. 17:30)</label>
-            <input type="text" name="ceremonyTime" class="admin-input" />
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. Wedding Date, Reception & Calendar -->
-      <section id="sec-reception" class="admin-card p-5 sm:p-6">
-        <div class="mb-4 border-b border-gray-100 pb-3">
-          <h2 class="text-base font-bold uppercase tracking-wide" style="color: #2e4733;">3. Wedding Date, Reception &amp; Calendar</h2>
-          <p class="text-xs text-gray-500 mt-1">Changing the Wedding Date automatically updates the Ceremony/Reception Day, Month, Year, Calendar Heart Grid, Countdown, and Add to Calendar link.</p>
-        </div>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label class="admin-label">Wedding Date</label>
-            <input type="date" name="weddingDateISO" class="admin-input" required />
-          </div>
-          <div>
-            <label class="admin-label">Timezone Offset (for Countdown)</label>
-            <select name="timezoneOffset" class="admin-select">
-              <option value="+06:00">+06:00 (Bangladesh / Dhaka)</option>
-              <option value="-04:00">-04:00 (Puerto Rico / US EDT)</option>
-              <option value="-05:00">-05:00 (US EST)</option>
-              <option value="+00:00">+00:00 (UTC / London)</option>
-              <option value="+01:00">+01:00 (CET)</option>
-              <option value="+04:00">+04:00 (Dubai / GST)</option>
-              <option value="+05:30">+05:30 (India / IST)</option>
-              <option value="+07:00">+07:00 (Vietnam / Thailand)</option>
-              <option value="+08:00">+08:00 (Singapore / Malaysia)</option>
-            </select>
-          </div>
-          <div>
-            <label class="admin-label">Reception Heading</label>
-            <input type="text" name="receptionHeading" class="admin-input" />
-          </div>
-          <div>
-            <label class="admin-label">Reception Subtitle</label>
-            <input type="text" name="receptionSubtitle" class="admin-input" />
-          </div>
-          <div>
-            <label class="admin-label">Reception Main Time</label>
-            <input type="text" name="receptionTime" class="admin-input" />
-          </div>
-          <div>
-            <label class="admin-label">Countdown Heading</label>
-            <input type="text" name="countdownHeading" class="admin-input" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="admin-label">Slot 1 Label</label>
-              <input type="text" name="welcomeLabel" class="admin-input" />
-            </div>
-            <div>
-              <label class="admin-label">Slot 1 Time</label>
-              <input type="text" name="welcomeTime" class="admin-input" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="admin-label">Slot 2 Label</label>
-              <input type="text" name="receptionSlotLabel" class="admin-input" />
-            </div>
-            <div>
-              <label class="admin-label">Slot 2 Time</label>
-              <input type="text" name="receptionSlotTime" class="admin-input" />
-            </div>
-          </div>
-          <div class="sm:col-span-2">
-            <label class="admin-label">Add to Calendar Link Text</label>
-            <input type="text" name="addToCalendarLabel" class="admin-input" />
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. Photo Gallery -->
-      <section id="sec-gallery" class="admin-card p-5 sm:p-6">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3">
-          <div>
-            <h2 class="text-base font-bold uppercase tracking-wide" style="color: #2e4733;">4. Photo Gallery</h2>
-            <p class="text-xs text-gray-500 mt-0.5">Upload photos from your computer or paste image URLs</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="btn-outline px-4 py-1.5 text-xs cursor-pointer">
-              + Upload Photo(s)
-              <input type="file" id="photo-upload-input" accept="image/*" multiple class="hidden" />
-            </label>
-            <button type="button" id="add-photo-url-btn" class="btn-outline px-4 py-1.5 text-xs">+ Add URL</button>
-          </div>
-        </div>
-        <div class="mb-4">
-          <label class="admin-label">Gallery Section Heading</label>
-          <input type="text" name="galleryHeading" class="admin-input" />
-        </div>
-        <div id="photos-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
-      </section>
-
-      <!-- 5. Venue & Map -->
-      <section id="sec-venue" class="admin-card p-5 sm:p-6">
-        <div class="mb-4 border-b border-gray-100 pb-3">
-          <h2 class="text-base font-bold uppercase tracking-wide" style="color: #2e4733;">5. Venue &amp; Map</h2>
-        </div>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label class="admin-label">Venue Heading</label>
-            <input type="text" name="venueHeading" class="admin-input" />
-          </div>
-          <div>
-            <label class="admin-label">Directions Button Label</label>
-            <input type="text" name="directionsLabel" class="admin-input" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="admin-label">Venue Name &amp; Address</label>
-            <textarea name="venueNameAndAddress" rows="2" class="admin-textarea"></textarea>
-          </div>
-          <div class="sm:col-span-2">
-            <div class="flex items-center justify-between mb-1">
-              <label class="admin-label mb-0">Google Maps Directions URL</label>
-              <button type="button" id="autofill-dir-btn" class="text-xs font-semibold underline" style="color: #2e4733;">Auto-generate from Venue Name</button>
-            </div>
-            <input type="text" name="directionsUrl" class="admin-input" />
-          </div>
-          <div>
-            <label class="admin-label">Map Latitude</label>
-            <input type="text" name="mapLat" class="admin-input" placeholder="e.g. 23.8103" />
-          </div>
-          <div>
-            <label class="admin-label">Map Longitude</label>
-            <input type="text" name="mapLng" class="admin-input" placeholder="e.g. 90.4125" />
-          </div>
-          <div class="sm:col-span-2 flex flex-wrap items-center gap-3">
-            <button type="button" id="geocode-btn" class="btn-outline px-4 py-1.5 text-xs">Find Coordinates from Venue Address</button>
-            <span id="geocode-status" class="text-xs text-gray-500"></span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 6. RSVP Settings & Responses -->
-      <section id="sec-rsvp" class="admin-card p-5 sm:p-6">
-        <div class="mb-4 border-b border-gray-100 pb-3">
-          <h2 class="text-base font-bold uppercase tracking-wide" style="color: #2e4733;">6. RSVP Settings &amp; Guest Responses</h2>
-        </div>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 mb-6">
-          <div>
-            <label class="admin-label">RSVP Button Text</label>
-            <input type="text" name="rsvpButtonLabel" class="admin-input" />
-          </div>
-          <div>
-            <label class="admin-label">RSVP Modal Title</label>
-            <input type="text" name="rsvpModalTitle" class="admin-input" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="admin-label">RSVP Modal Subtitle</label>
-            <textarea name="rsvpModalSubtitle" rows="2" class="admin-textarea"></textarea>
-          </div>
-        </div>
-
-        <div class="border-t border-gray-100 pt-4">
-          <div class="mb-3 flex items-center justify-between">
-            <h3 class="text-sm font-bold" style="color: #2e4733;">Submitted RSVPs (<span id="rsvp-total-count">0</span>)</h3>
-            <button type="button" id="refresh-rsvps-btn" class="text-xs font-semibold underline" style="color: #2e4733;">Refresh</button>
-          </div>
-          <div id="rsvp-list-wrap" class="space-y-2 text-sm text-gray-600">
-            <p class="text-xs text-gray-400">No RSVPs submitted yet.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 7. Music & Footer -->
-      <section id="sec-music" class="admin-card p-5 sm:p-6">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3">
-          <h2 class="text-base font-bold uppercase tracking-wide" style="color: #2e4733;">7. Background Music &amp; Footer</h2>
-          <label class="inline-flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer">
-            <input type="checkbox" name="enableMusic" class="h-4 w-4 rounded accent-[#2e4733]" />
-            Enable Music Player
-          </label>
-        </div>
-
-        <div class="mb-5">
-          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <label class="admin-label mb-0">Music Playlist</label>
-            <div class="flex gap-2">
-              <label class="btn-outline px-3 py-1 text-xs cursor-pointer">
-                + Upload Audio
-                <input type="file" id="audio-upload-input" accept="audio/*" class="hidden" />
-              </label>
-              <button type="button" id="add-track-btn" class="btn-outline px-3 py-1 text-xs">+ Add Track</button>
-            </div>
-          </div>
-          <div id="tracks-list" class="space-y-2.5"></div>
-        </div>
-
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 border-t border-gray-100 pt-4">
-          <div class="sm:col-span-2">
-            <label class="admin-label">Footer Message</label>
-            <input type="text" name="footerMessage" class="admin-input" />
-          </div>
-          <div>
-            <label class="admin-label">Footer Credit Text (leave blank to hide)</label>
-            <input type="text" name="footerCreditText" class="admin-input" />
-          </div>
-          <div>
-            <label class="admin-label">Footer Credit Link URL</label>
-            <input type="text" name="footerCreditUrl" class="admin-input" />
-          </div>
-        </div>
-      </section>
-
-      <!-- Bottom Save Bar -->
-      <div class="admin-card flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6" style="background: #fbfaf8;">
-        <button type="button" id="reset-defaults-btn" class="rounded-full border border-red-300 bg-white px-5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 cursor-pointer">
-          Reset to Defaults
-        </button>
-        <div class="flex flex-wrap items-center gap-3">
-          <button type="button" id="save-and-open-btn" class="btn-outline px-5 py-2.5 text-sm">
-            Save &amp; View Front Site
-          </button>
-          <button type="submit" id="save-bottom-btn" class="btn-green px-8 py-3 text-sm shadow-md">
-            Save Changes
-          </button>
+          <button type="button" id="sign-out-btn" class="rounded-full border border-gray-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 cursor-pointer">Sign Out</button>
+          <a href="/?open=1" class="btn-outline px-4 py-1.5 text-xs sm:text-sm no-underline">View Site ↗</a>
+          <button type="button" id="save-top-btn" class="btn-green px-5 py-1.5 text-xs sm:text-sm">Save Changes</button>
         </div>
       </div>
-    </form>
-  </main>
+      <!-- Quick Section Nav -->
+      <nav class="mx-auto flex max-w-5xl gap-2 overflow-x-auto px-4 pb-3 sm:px-6 text-xs">
+        <a href="#sec-links" class="shrink-0 rounded-full border border-[#2e4733]/30 bg-emerald-50/70 px-3 py-1 font-semibold text-[#2e4733] hover:border-[#2e4733] no-underline">Share Links</a>
+        <a href="#sec-couple" class="shrink-0 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 font-medium text-gray-700 hover:border-[#2e4733] no-underline">Couple &amp; Cover</a>
+        <a href="#sec-ceremony" class="shrink-0 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 font-medium text-gray-700 hover:border-[#2e4733] no-underline">Ceremony &amp; Parents</a>
+        <a href="#sec-reception" class="shrink-0 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 font-medium text-gray-700 hover:border-[#2e4733] no-underline">Date &amp; Reception</a>
+        <a href="#sec-gallery" class="shrink-0 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 font-medium text-gray-700 hover:border-[#2e4733] no-underline">Photo Gallery</a>
+        <a href="#sec-venue" class="shrink-0 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 font-medium text-gray-700 hover:border-[#2e4733] no-underline">Venue &amp; Map</a>
+        <a href="#sec-rsvp" class="shrink-0 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 font-medium text-gray-700 hover:border-[#2e4733] no-underline">RSVP &amp; Guests</a>
+        <a href="#sec-music" class="shrink-0 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 font-medium text-gray-700 hover:border-[#2e4733] no-underline">Music &amp; Footer</a>
+      </nav>
+    </header>
+
+    <main class="mx-auto mt-6 max-w-5xl px-4 sm:px-6">
+      <!-- Shareable Invitation Links & Guest Link Generator -->
+      <section id="sec-links" class="admin-card mb-6 p-5 sm:p-6">
+        <div class="mb-4 border-b border-gray-100 pb-3">
+          <h2 class="text-base font-bold uppercase tracking-wide" style="color: #2e4733;">Invitation Links — Choose Which Page to Share</h2>
+          <p class="text-xs text-gray-500 mt-1">Share the full invitation for guests invited to both Wedding &amp; Reception, or the Reception-Only link where all details are tailored for the Reception.</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <!-- Wedding + Reception Card -->
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-sm font-bold" style="color: #2e4733;">Wedding + Reception</span>
+              <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">Full Page</span>
+            </div>
+            <p class="text-xs text-gray-600 mb-3">Shows Ceremony Info (parents, wedding announcement &amp; ceremony), Gallery, Reception Info, RSVP &amp; Venue Map.</p>
+            <input type="text" id="full-invite-url" readonly class="admin-input text-xs py-1.5 bg-white mb-2.5 font-mono" />
+            <div class="flex items-center gap-2">
+              <button type="button" id="copy-full-url-btn" class="btn-green px-4 py-1.5 text-xs flex-1">Copy Link</button>
+              <a href="/" class="btn-outline px-3.5 py-1.5 text-xs no-underline">Preview ↗</a>
+            </div>
+          </div>
+
+          <!-- Reception Only Card -->
+          <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-4">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-sm font-bold" style="color: #2e4733;">Reception Only</span>
+              <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">Reception Mode</span>
+            </div>
+            <p class="text-xs text-gray-600 mb-3">Shows Reception Info (parents, reception announcement &amp; reception venue/date), Gallery, Schedule, RSVP &amp; Venue Map.</p>
+            <input type="text" id="reception-invite-url" readonly class="admin-input text-xs py-1.5 bg-white mb-2.5 font-mono" />
+            <div class="flex items-center gap-2">
+              <button type="button" id="copy-reception-url-btn" class="btn-green px-4 py-1.5 text-xs flex-1">Copy Link</button>
+              <a href="/reception" class="btn-outline px-3.5 py-1.5 text-xs no-underline">Preview ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Personalized Guest Link Generator -->
+        <div class="mt-4 rounded-xl border border-gray-200 bg-gray-50/70 p-4">
+          <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: #a9874e;">Personalized Guest Link Generator (Optional)</h3>
+            <span class="text-[11px] text-gray-500">Adds the guest's name to the envelope cover</span>
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1.2fr_auto] items-end">
+            <div>
+              <label class="admin-label">Select Invitation Page</label>
+              <select id="custom-link-mode" class="admin-select py-2 text-xs">
+                <option value="full">Wedding + Reception (/)</option>
+                <option value="reception">Reception Only (/reception)</option>
+              </select>
+            </div>
+            <div>
+              <label class="admin-label">Guest Name (e.g. Rahim Uncle &amp; Family)</label>
+              <input type="text" id="custom-link-guest" maxlength="80" class="admin-input py-2 text-xs" placeholder="Leave blank for general link" />
+            </div>
+            <button type="button" id="copy-custom-url-btn" class="btn-green px-5 py-2 text-xs whitespace-nowrap">Copy Custom Link</button>
+          </div>
+          <input type="text" id="custom-link-preview" readonly class="admin-input mt-2.5 text-xs py-1.5 bg-white font-mono text-gray-600" />
+        </div>
+      </section>
+
+      <form id="admin-form" class="space-y-6">
+        <!-- 1. Couple & Cover -->
+        <section id="sec-couple" class="admin-card p-5 sm:p-6">
+          <div class="mb-4 flex items-center justify-between border-b border-gray-100 pb-3">
+            <h2 class="text-base font-bold uppercase tracking-wide" style="color: #2e4733;">1. Couple &amp; Envelope Cover</h2>
+            <label class="inline-flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer">
+              <input type="checkbox" name="showEnvelope" class="h-4 w-4 rounded accent-[#2e4733]" />
+              Show Envelope Splash
+            </label>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="admin-label">Groom First Name (Cover &amp; Hero)</label>
+              <input type="text" name="groomFirstName" maxlength="80" class="admin-input" required />
+            </div>
+            <div>
+              <label class="admin-label">Bride First Name (Cover &amp; Hero)</label>
+              <input type="text" name="brideFirstName" maxlength="80" class="admin-input" required />
+            </div>
+            <div>
+              <label class="admin-label">Groom Full Name (Ceremony Info)</label>
+              <input type="text" name="groomFullName" maxlength="120" class="admin-input" required />
+            </div>
+            <div>
+              <label class="admin-label">Bride Full Name (Ceremony Info)</label>
+              <input type="text" name="brideFullName" maxlength="120" class="admin-input" required />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="admin-label">Browser Page Title</label>
+              <input type="text" name="pageTitle" maxlength="150" class="admin-input" />
+            </div>
+            <div>
+              <label class="admin-label">Hero Eyebrow Text</label>
+              <input type="text" name="welcomeEyebrow" maxlength="150" class="admin-input" />
+            </div>
+            <div>
+              <label class="admin-label">Envelope Date Display</label>
+              <input type="text" name="envelopeDateText" maxlength="100" class="admin-input" />
+            </div>
+            <div>
+              <label class="admin-label">Envelope Subtitle</label>
+              <input type="text" name="envelopeInviteText" maxlength="200" class="admin-input" />
+            </div>
+            <div>
+              <label class="admin-label">Envelope Open Button Label</label>
+              <input type="text" name="envelopeOpenLabel" maxlength="60" class="admin-input" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Ceremony & Parents -->
+        <section id="sec-ceremony" class="admin-card p-5 sm:p-6">
+          <div class="mb-4 border-b border-gray-100 pb-3">
+            <h2 class="text-base font-bold uppercase tracking-wide" style="color: #2e4733;">2. Ceremony &amp; Parents Info</h2>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label class="admin-label">Ceremony Section Heading</label>
+              <input type="text" name="ceremonyHeading" maxlength="120" class="admin-input" />
+            </div>
+
+            <div class="rounded-xl border border-gray-200 bg-gray-50/50 p-4 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider" style="color: #a9874e;">Groom's Family (Left Column)</h3>
+              <div>
+                <label class="admin-label">Title / Prefix</label>
+                <input type="text" name="groomParentsLabel" maxlength="80" class="admin-input" />
+              </div>
+              <div>
+                <label class="admin-label">Father's Name</label>
+                <input type="text" name="groomFather" maxlength="120" class="admin-input" />
+              </div>
+              <div>
+                <label class="admin-label">Mother's Name</label>
+                <input type="text" name="groomMother" maxlength="120" class="admin-input" />
+              </div>
+              <div>
+                <label class="admin-label">Family Address</label>
+                <textarea name="groomParentsAddress" rows="2" maxlength="300" class="admin-textarea"></textarea>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-gray-200 bg-gray-50/50 p-4 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider" style="color: #a9874e;">Bride's Family (Right Column)</h3>
+              <div>
+                <label class="admin-label">Title / Prefix</label>
+                <input type="text" name="brideParentsLabel" maxlength="80" class="admin-input" />
+              </div>
+              <div>
+                <label class="admin-label">Father's Name</label>
+                <input type="text" name="brideFather" maxlength="120" class="admin-input" />
+              </div>
+              <div>
+                <label class="admin-label">Mother's Name</label>
+                <input type="text" name="brideMother" maxlength="120" class="admin-input" />
+              </div>
+              <div>
+                <label class="admin-label">Family Address</label>
+                <textarea name="brideParentsAddress" rows="2" maxlength="300" class="admin-textarea"></textarea>
+              </div>
+            </div>
+
+            <div>
+              <label class="admin-label">Announcement Text</label>
+              <textarea name="announcementText" rows="2" maxlength="400" class="admin-textarea"></textarea>
+            </div>
+            <div>
+              <label class="admin-label">Ceremony Title &amp; Location</label>
+              <textarea name="ceremonyTitle" rows="2" maxlength="250" class="admin-textarea"></textarea>
+            </div>
+            <div>
+              <label class="admin-label">Ceremony Time Prefix (e.g. AT)</label>
+              <input type="text" name="ceremonyAtPrefix" maxlength="40" class="admin-input" />
+            </div>
+            <div>
+              <label class="admin-label">Ceremony Time (e.g. 17:30)</label>
+              <input type="text" name="ceremonyTime" maxlength="30" class="admin-input" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Wedding Date, Reception & Calendar -->
+        <section id="sec-reception" class="admin-card p-5 sm:p-6">
+          <div class="mb-4 border-b border-gray-100 pb-3">
+            <h2 class="text-base font-bold uppercase tracking-wide" style="color: #2e4733;">3. Wedding Date, Reception &amp; Calendar</h2>
+            <p class="text-xs text-gray-500 mt-1">Changing the Wedding Date automatically updates the Ceremony/Reception Day, Month, Year, Calendar Heart Grid, Countdown, and Add to Calendar link.</p>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="admin-label">Wedding Ceremony Date</label>
+              <input type="date" name="weddingDateISO" class="admin-input" required />
+            </div>
+            <div>
+              <label class="admin-label">Reception Date (Optional — if different day)</label>
+              <input type="date" name="receptionDateISO" class="admin-input" />
+            </div>
+            <div>
+              <label class="admin-label">Timezone Offset (for Countdown)</label>
+              <select name="timezoneOffset" class="admin-select">
+                <option value="+06:00">+06:00 (Bangladesh / Dhaka)</option>
+                <option value="-04:00">-04:00 (Puerto Rico / US EDT)</option>
+                <option value="-05:00">-05:00 (US EST)</option>
+                <option value="+00:00">+00:00 (UTC / London)</option>
+                <option value="+01:00">+01:00 (CET)</option>
+                <option value="+04:00">+04:00 (Dubai / GST)</option>
+                <option value="+05:30">+05:30 (India / IST)</option>
+                <option value="+07:00">+07:00 (Vietnam / Thailand)</option>
+                <option value="+08:00">+08:00 (Singapore / Malaysia)</option>
+              </select>
+            </div>
+            <div>
+              <label class="admin-label">Reception Main Time</label>
+              <input type="text" name="receptionTime" maxlength="30" class="admin-input" />
+            </div>
+            <div>
+              <label class="admin-label">Reception Heading</label>
+              <input type="text" name="receptionHeading" maxlength="120" class="admin-input" />
+            </div>
+            <div>
+              <label class="admin-label">Reception Subtitle</label>
+              <input type="text" name="receptionSubtitle" maxlength="250" class="admin-input" />
+            </div>
+            <div>
+              <label class="admin-label">Countdown Heading</label>
+              <input type="text" name="countdownHeading" maxlength="120" class="admin-input" />
+            </div>
+            <div class="sm:col-span-2 rounded-xl border border-amber-200/80 bg-amber-50/40 p-4">
+              <h3 class="mb-3 text-xs font-bold uppercase tracking-wider" style="color: #a9874e;">Reception-Only Page (/reception) Custom Texts</h3>
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label class="admin-label">Reception Envelope Date</label>
+                  <input type="text" name="receptionEnvelopeDateText" maxlength="100" class="admin-input" placeholder="e.g. May 24, 2027" />
+                </div>
+                <div>
+                  <label class="admin-label">Reception Envelope Subtitle</label>
+                  <input type="text" name="receptionEnvelopeInviteText" maxlength="200" class="admin-input" placeholder="Cordially Invites You to Our Reception" />
+                </div>
+                <div>
+                  <label class="admin-label">Reception Hero Eyebrow</label>
+                  <input type="text" name="receptionWelcomeEyebrow" maxlength="150" class="admin-input" placeholder="WELCOME TO OUR RECEPTION" />
+                </div>
+                <div>
+                  <label class="admin-label">Reception Top Card Heading</label>
+                  <input type="text" name="receptionCardHeading" maxlength="120" class="admin-input" placeholder="RECEPTION INFO" />
+                </div>
+                <div>
+                  <label class="admin-label">Reception Announcement Text</label>
+                  <textarea name="receptionAnnouncementText" rows="2" maxlength="400" class="admin-textarea" placeholder="WE JOYFULLY ANNOUNCE&#10;THE WEDDING RECEPTION OF OUR CHILDREN"></textarea>
+                </div>
+                <div>
+                  <label class="admin-label">Reception Event Title &amp; Location</label>
+                  <textarea name="receptionEventTitle" rows="2" maxlength="250" class="admin-textarea" placeholder="WEDDING RECEPTION&#10;Condado Vanderbilt"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="admin-label">Slot 1 Label</label>
+                <input type="text" name="welcomeLabel" maxlength="80" class="admin-input" />
+              </div>
+              <div>
+                <label class="admin-label">Slot 1 Time</label>
+                <input type="text" name="welcomeTime" maxlength="30" class="admin-input" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="admin-label">Slot 2 Label</label>
+                <input type="text" name="receptionSlotLabel" maxlength="80" class="admin-input" />
+              </div>
+              <div>
+                <label class="admin-label">Slot 2 Time</label>
+                <input type="text" name="receptionSlotTime" maxlength="30" class="admin-input" />
+              </div>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="admin-label">Add to Calendar Link Text</label>
+              <input type="text" name="addToCalendarLabel" maxlength="80" class="admin-input" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Photo Gallery -->
+        <section id="sec-gallery" class="admin-card p-5 sm:p-6">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3">
+            <div>
+              <h2 class="text-base font-bold uppercase tracking-wide" style="color: #2e4733;">4. Photo Gallery (Saved in Firebase)</h2>
+              <p class="text-xs text-gray-500 mt-0.5">Upload photos from your device (automatically optimized &amp; saved to Firebase) or paste image URLs</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label id="photo-upload-label" class="btn-outline px-4 py-1.5 text-xs cursor-pointer">
+                + Upload Photo(s)
+                <input type="file" id="photo-upload-input" accept="image/*" multiple class="hidden" />
+              </label>
+              <button type="button" id="add-photo-url-btn" class="btn-outline px-4 py-1.5 text-xs">+ Add URL</button>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="admin-label">Gallery Section Heading</label>
+            <input type="text" name="galleryHeading" maxlength="120" class="admin-input" />
+          </div>
+          <div id="photos-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+        </section>
+
+        <!-- 5. Venue & Map -->
+        <section id="sec-venue" class="admin-card p-5 sm:p-6">
+          <div class="mb-4 border-b border-gray-100 pb-3">
+            <h2 class="text-base font-bold uppercase tracking-wide" style="color: #2e4733;">5. Venue &amp; Map</h2>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="admin-label">Venue Heading</label>
+              <input type="text" name="venueHeading" maxlength="120" class="admin-input" />
+            </div>
+            <div>
+              <label class="admin-label">Directions Button Label</label>
+              <input type="text" name="directionsLabel" maxlength="80" class="admin-input" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="admin-label">Venue Name &amp; Address</label>
+              <textarea name="venueNameAndAddress" rows="2" maxlength="400" class="admin-textarea"></textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <div class="flex items-center justify-between mb-1">
+                <label class="admin-label mb-0">Google Maps Directions URL</label>
+                <button type="button" id="autofill-dir-btn" class="text-xs font-semibold underline" style="color: #2e4733;">Auto-generate from Venue Name</button>
+              </div>
+              <input type="text" name="directionsUrl" maxlength="600" class="admin-input" />
+            </div>
+            <div>
+              <label class="admin-label">Map Latitude</label>
+              <input type="text" name="mapLat" maxlength="30" class="admin-input" placeholder="e.g. 23.8103" />
+            </div>
+            <div>
+              <label class="admin-label">Map Longitude</label>
+              <input type="text" name="mapLng" maxlength="30" class="admin-input" placeholder="e.g. 90.4125" />
+            </div>
+            <div class="sm:col-span-2 flex flex-wrap items-center gap-3">
+              <button type="button" id="geocode-btn" class="btn-outline px-4 py-1.5 text-xs">Find Coordinates from Venue Address</button>
+              <span id="geocode-status" class="text-xs text-gray-500"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. RSVP Settings & Responses -->
+        <section id="sec-rsvp" class="admin-card p-5 sm:p-6">
+          <div class="mb-4 border-b border-gray-100 pb-3">
+            <h2 class="text-base font-bold uppercase tracking-wide" style="color: #2e4733;">6. RSVP Settings &amp; Guest Responses</h2>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 mb-6">
+            <div>
+              <label class="admin-label">RSVP Button Text</label>
+              <input type="text" name="rsvpButtonLabel" maxlength="80" class="admin-input" />
+            </div>
+            <div>
+              <label class="admin-label">RSVP Modal Title</label>
+              <input type="text" name="rsvpModalTitle" maxlength="150" class="admin-input" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="admin-label">RSVP Modal Subtitle</label>
+              <textarea name="rsvpModalSubtitle" rows="2" maxlength="400" class="admin-textarea"></textarea>
+            </div>
+          </div>
+
+          <div class="border-t border-gray-100 pt-4">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold" style="color: #2e4733;">Submitted RSVPs (<span id="rsvp-total-count">0</span>)</h3>
+                <p id="rsvp-breakdown" class="text-xs text-gray-500 mt-0.5"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex rounded-full border border-gray-200 bg-gray-50 p-0.5 text-xs">
+                  <button type="button" data-rsvp-filter="all" class="rounded-full px-3 py-1 font-semibold bg-[#2e4733] text-white cursor-pointer">All</button>
+                  <button type="button" data-rsvp-filter="full" class="rounded-full px-3 py-1 font-medium text-gray-600 hover:text-gray-900 cursor-pointer">Wedding + Reception</button>
+                  <button type="button" data-rsvp-filter="reception" class="rounded-full px-3 py-1 font-medium text-gray-600 hover:text-gray-900 cursor-pointer">Reception Only</button>
+                </div>
+                <button type="button" id="refresh-rsvps-btn" class="text-xs font-semibold underline cursor-pointer" style="color: #2e4733;">Refresh</button>
+              </div>
+            </div>
+            <div id="rsvp-list-wrap" class="space-y-2 text-sm text-gray-600">
+              <p class="text-xs text-gray-400">No RSVPs submitted yet.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Music & Footer -->
+        <section id="sec-music" class="admin-card p-5 sm:p-6">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3">
+            <h2 class="text-base font-bold uppercase tracking-wide" style="color: #2e4733;">7. Background Music &amp; Footer</h2>
+            <label class="inline-flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer">
+              <input type="checkbox" name="enableMusic" class="h-4 w-4 rounded accent-[#2e4733]" />
+              Enable Music Player
+            </label>
+          </div>
+
+          <div class="mb-5">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <label class="admin-label mb-0">Music Playlist</label>
+              <div class="flex gap-2">
+                <label class="btn-outline px-3 py-1 text-xs cursor-pointer">
+                  + Upload Audio
+                  <input type="file" id="audio-upload-input" accept="audio/*" class="hidden" />
+                </label>
+                <button type="button" id="add-track-btn" class="btn-outline px-3 py-1 text-xs">+ Add Track</button>
+              </div>
+            </div>
+            <div id="tracks-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 border-t border-gray-100 pt-4">
+            <div class="sm:col-span-2">
+              <label class="admin-label">Footer Message</label>
+              <input type="text" name="footerMessage" maxlength="400" class="admin-input" />
+            </div>
+            <div>
+              <label class="admin-label">Footer Credit Text (leave blank to hide)</label>
+              <input type="text" name="footerCreditText" maxlength="120" class="admin-input" />
+            </div>
+            <div>
+              <label class="admin-label">Footer Credit Link URL</label>
+              <input type="text" name="footerCreditUrl" maxlength="400" class="admin-input" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Save Bar -->
+        <div class="admin-card flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6" style="background: #fbfaf8;">
+          <button type="button" id="reset-defaults-btn" class="rounded-full border border-red-300 bg-white px-5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 cursor-pointer">
+            Reset to Defaults
+          </button>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="save-and-open-btn" class="btn-outline px-5 py-2.5 text-sm">
+              Save &amp; View Front Site
+            </button>
+            <button type="submit" id="save-bottom-btn" class="btn-green px-8 py-3 text-sm shadow-md">
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
 
   <div id="admin-toast-wrap" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-  <script src="/admin.js"></script>
+  <script type="module" src="/admin.js?v=5"></script>
 </body>
 </html>

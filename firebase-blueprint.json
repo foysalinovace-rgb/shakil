@@ -1,0 +1,145 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Wedding invitation content, wedding & reception dates, venue coordinates, music playlist, and gallery references",
+      "type": "object",
+      "properties": {
+        "pageTitle": { "type": "string", "maxLength": 150 },
+        "showEnvelope": { "type": "boolean" },
+        "groomFirstName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "brideFirstName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "groomFullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "brideFullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "welcomeEyebrow": { "type": "string", "maxLength": 150 },
+        "receptionWelcomeEyebrow": { "type": "string", "maxLength": 150 },
+        "envelopeDateText": { "type": "string", "maxLength": 100 },
+        "receptionEnvelopeDateText": { "type": "string", "maxLength": 100 },
+        "envelopeInviteText": { "type": "string", "maxLength": 200 },
+        "receptionEnvelopeInviteText": { "type": "string", "maxLength": 200 },
+        "envelopeOpenLabel": { "type": "string", "maxLength": 60 },
+        "ceremonyHeading": { "type": "string", "maxLength": 120 },
+        "receptionCardHeading": { "type": "string", "maxLength": 120 },
+        "groomParentsLabel": { "type": "string", "maxLength": 80 },
+        "groomFather": { "type": "string", "maxLength": 120 },
+        "groomMother": { "type": "string", "maxLength": 120 },
+        "groomParentsAddress": { "type": "string", "maxLength": 300 },
+        "brideParentsLabel": { "type": "string", "maxLength": 80 },
+        "brideFather": { "type": "string", "maxLength": 120 },
+        "brideMother": { "type": "string", "maxLength": 120 },
+        "brideParentsAddress": { "type": "string", "maxLength": 300 },
+        "announcementText": { "type": "string", "maxLength": 400 },
+        "receptionAnnouncementText": { "type": "string", "maxLength": 400 },
+        "ceremonyTitle": { "type": "string", "maxLength": 250 },
+        "receptionEventTitle": { "type": "string", "maxLength": 250 },
+        "ceremonyAtPrefix": { "type": "string", "maxLength": 40 },
+        "ceremonyTime": { "type": "string", "maxLength": 30 },
+        "weddingDateISO": { "type": "string", "maxLength": 20, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "receptionDateISO": { "type": "string", "maxLength": 20, "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$" },
+        "timezoneOffset": { "type": "string", "maxLength": 10, "pattern": "^[+-]\\d{2}:\\d{2}$" },
+        "galleryHeading": { "type": "string", "maxLength": 120 },
+        "photos": { "type": "array", "description": "Bounded list (max 40) of photo URLs or firebase-media:// references" },
+        "receptionHeading": { "type": "string", "maxLength": 120 },
+        "receptionSubtitle": { "type": "string", "maxLength": 250 },
+        "receptionTime": { "type": "string", "maxLength": 30 },
+        "welcomeLabel": { "type": "string", "maxLength": 80 },
+        "welcomeTime": { "type": "string", "maxLength": 30 },
+        "receptionSlotLabel": { "type": "string", "maxLength": 80 },
+        "receptionSlotTime": { "type": "string", "maxLength": 30 },
+        "countdownHeading": { "type": "string", "maxLength": 120 },
+        "addToCalendarLabel": { "type": "string", "maxLength": 80 },
+        "rsvpButtonLabel": { "type": "string", "maxLength": 80 },
+        "rsvpModalTitle": { "type": "string", "maxLength": 150 },
+        "rsvpModalSubtitle": { "type": "string", "maxLength": 400 },
+        "venueHeading": { "type": "string", "maxLength": 120 },
+        "venueNameAndAddress": { "type": "string", "maxLength": 400 },
+        "directionsLabel": { "type": "string", "maxLength": 80 },
+        "directionsUrl": { "type": "string", "maxLength": 600 },
+        "mapLat": { "type": "string", "maxLength": 30 },
+        "mapLng": { "type": "string", "maxLength": 30 },
+        "enableMusic": { "type": "boolean" },
+        "musicTracks": { "type": "array", "description": "Bounded list (max 20) of track objects with title and url" },
+        "footerMessage": { "type": "string", "maxLength": 400 },
+        "footerCreditText": { "type": "string", "maxLength": 120 },
+        "footerCreditUrl": { "type": "string", "maxLength": 400 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedByEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "pageTitle",
+        "showEnvelope",
+        "groomFirstName",
+        "brideFirstName",
+        "groomFullName",
+        "brideFullName",
+        "weddingDateISO",
+        "timezoneOffset",
+        "photos",
+        "enableMusic",
+        "musicTracks",
+        "updatedBy",
+        "updatedByEmail",
+        "updatedAt"
+      ]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Compressed image or small audio asset uploaded via the admin panel and stored in Firestore",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["image", "audio"] },
+        "filename": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "dataUrl": { "type": "string", "minLength": 30, "maxLength": 650000 },
+        "uploadedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kind", "filename", "mimeType", "dataUrl", "uploadedBy", "createdAt"]
+    },
+    "RsvpResponse": {
+      "title": "RsvpResponse",
+      "description": "Guest RSVP submission containing name, invitation type, attendance status, guest count, and optional message",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "inviteType": { "type": "string", "enum": ["full", "reception"] },
+        "attending": { "type": "boolean" },
+        "guests": { "type": "integer" },
+        "message": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "inviteType", "attending", "guests", "message", "createdAt"]
+    },
+    "AdminProfile": {
+      "title": "AdminProfile",
+      "description": "Verified Gmail admin user record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "lastLoginAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "lastLoginAt"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Publicly readable wedding site configuration document (main), writable only by verified Gmail admins"
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Uploaded gallery photos and audio blobs referenced by siteConfig, publicly readable by ID and managed by verified Gmail admins"
+    },
+    "/rsvps/{rsvpId}": {
+      "schema": { "$ref": "#/entities/RsvpResponse" },
+      "description": "Guest RSVP submissions tagged by invitation type (full vs reception); publicly creatable with strict validation, readable and deletable only by verified Gmail admins"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminProfile" },
+      "description": "Verified Gmail admin login records isolated to the owning admin"
+    }
+  }
+}

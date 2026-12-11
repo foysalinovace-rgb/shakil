@@ -3,6 +3,13 @@
   "version": "1.0.0",
   "description": "Local clone of the Jasmine Green wedding invitation template",
   "scripts": {
+    "dev": "node server.js",
+    "build": "node --check server.js && node --input-type=module --check < firebase-client.js && node --input-type=module --check < app.js && node --input-type=module --check < admin.js",
+    "lint": "npx eslint firestore.rules && npm run build",
     "start": "node server.js"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "eslint": "^10.16.0"
   }
 }
