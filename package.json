@@ -1,0 +1,8 @@
+{
+  "name": "jasmine-green-wedding-template",
+  "version": "1.0.0",
+  "description": "Local clone of the Jasmine Green wedding invitation template",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
